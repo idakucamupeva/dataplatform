@@ -117,7 +117,7 @@ catalog is rebuilt from the new commit.
 
 ### 3. Govern — the rules are code, not a checklist
 
-Ten policies run automatically on every save (advisory) and as a hard gate before a
+Eleven policies run automatically on every save (advisory) and as a hard gate before a
 release or a non-development deployment. They cover ownership, documentation, the
 existence of an interface, data-contract completeness, service levels, personal-data
 classification, component topology, observability, dependency resolution and versioning.
@@ -125,6 +125,12 @@ classification, component topology, observability, dependency resolution and ver
 A finding of severity `error` blocks; `warning` and `info` inform. The rule that
 personal data may not be published as `internal`, or without terms of use, is the kind
 of thing this makes structurally impossible rather than merely discouraged.
+
+The structural rules are additionally encoded as a **declarative [CUE](https://cuelang.org)
+schema** ([backend/app/schemas/descriptor.cue](backend/app/schemas/descriptor.cue)) that the
+`schema-declarative` policy evaluates with `cue vet`. The layer is optional: without a `cue`
+binary (`DMP_CUE_BIN`, default `cue` on PATH) the policy is skipped and Pydantic remains the
+structural guarantee. The same file works outside the platform, e.g. in a data product's CI.
 
 ### 4. Provision — one interface, many technologies
 

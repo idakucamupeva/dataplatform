@@ -43,7 +43,7 @@ activity feed. These have no place in a product's repository.
 | `services/descriptor_io.py` | YAML ⇄ `Descriptor`, normalisation, pruning, error mapping |
 | `services/urns.py` | minting and parsing identity |
 | `services/templates.py` | the scaffolder: template registry, form validation, rendering |
-| `services/policies.py` | ten governance policies over a descriptor |
+| `services/policies.py` | eleven governance policies over a descriptor (one backed by the CUE schema) |
 | `services/catalog.py` | ingestion (the projection), dependency resolution, events |
 | `services/dataproducts.py` | the lifecycle use cases, the only writer of git + catalog |
 | `services/provisioning.py` | plan, preflight, ordered execution, deployment records |
@@ -136,7 +136,9 @@ resolver), the same rule set is reused in three places without duplication:
 Every run is persisted in `policy_evaluations`, which gives the governance tab a history
 rather than only a current state.
 
-The ten policies: `ownership-declared`, `documented`, `interface-exists`,
+The eleven policies: `schema-declarative` (the descriptor satisfies the CUE schema in
+`schemas/descriptor.cue`, evaluated with `cue vet` when the binary is available),
+`ownership-declared`, `documented`, `interface-exists`,
 `contract-complete`, `sla-declared`, `pii-protected`, `topology-sound`, `observable`,
 `dependencies-resolvable`, `versioning-honest`.
 

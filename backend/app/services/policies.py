@@ -116,6 +116,26 @@ def _ports(ctx: PolicyContext) -> list[Component]:
 # --------------------------------------------------------------------------
 # policies
 # --------------------------------------------------------------------------
+def _check_declarative_schema(ctx: PolicyContext):
+    """Structural rules live in a declarative CUE schema (descriptor.cue), so
+    governance can read and evolve them without touching platform code. The
+    layer is optional: without the `cue` binary nothing is emitted and the
+    Pydantic contract remains the structural guarantee."""
+    from app.services.cueschema import validate_descriptor
+
+    violations = validate_descriptor(ctx.descriptor.to_dict())
+    if not violations:
+        return
+    for message in violations:
+        yield _finding(
+            "schema-declarative", "Descriptor conforms to the declarative schema",
+            Severity.ERROR, message,
+            target=ctx.descriptor.metadata.id, category="structure",
+            remediation="Align the descriptor with schemas/descriptor.cue; the same "
+                        "file can be checked locally with `cue vet`.",
+        )
+
+
 def _check_ownership(ctx: PolicyContext):
     meta = ctx.descriptor.metadata
     if not meta.owner:
@@ -334,6 +354,10 @@ def _check_versioning(ctx: PolicyContext):
 
 
 POLICIES: list[Policy] = [
+    Policy("schema-declarative", "Descriptor conforms to the declarative schema",
+           "The descriptor satisfies the CUE schema that encodes the structural rules "
+           "of the mesh (naming, versions, contracts, personal-data classification).",
+           "structure", _check_declarative_schema),
     Policy("ownership-declared", "Ownership is declared",
            "Every data product names an accountable owner and a contact address.",
            "ownership", _check_ownership),

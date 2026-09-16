@@ -33,6 +33,11 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_ttl_minutes: int = 60 * 12
 
+    # --- CUE --------------------------------------------------------------
+    # Path (or PATH name) of the `cue` binary used for the declarative
+    # descriptor-schema policy. When absent, that policy is skipped.
+    cue_bin: str = "cue"
+
     # --- GitHub -----------------------------------------------------------
     # When a token is set, every new data product gets a real GitHub
     # repository and all descriptor commits/tags are pushed to it.  Without a
